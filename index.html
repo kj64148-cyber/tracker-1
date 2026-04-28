@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>린매스업 트래커</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="린매스업">
+<meta name="theme-color" content="#f5f5f0">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgcng9IjQwIiBmaWxsPSIjMWExYTFhIi8+PHRleHQgeD0iOTAiIHk9IjExNSIgZm9udC1zaXplPSI5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiPvCfpKI8L3RleHQ+PC9zdmc+">
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoi66mU66as7Auh7Jqp7Yq4IO2VtOyCsO2KuCIsInNob3J0X25hbWUiOiLripQrI66as7Auh7Jqp7Yq4IiwInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjZjVmNWYwIiwidGhlbWVfY29sb3IiOiIjMWExYTFhIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjRiV3h1Y3owaWFIUjBjRG92ZDNkM0xuY3pMbTl5Wnk4eU1EQXdMM04yWnlJZ2RtbGxkMEp2ZUQwaU1UZ3dJREU0TUNJZ2NISnZjR1Z5ZEcxbGJuUTlJbkp4YVdkdVlYUWlQanhrWlhOaldXeHNZWGs5SWpRd0lpOStQSEJsWVhSd2RtVnNiM0I1UEhOMlp5SThaR1ZzY3lBM1lYSmtZWE1pT2pRd0lpQjNhWFJvYVhROUlqRTRNQ0lnYkhsallYTjBZWFI5SWpRd0lpQjJhV1YzUW05NFBTSWNJVDE2VFdGcGJDQndhV3hmUGp4MFpYaDBJSGd5UFNJNk1DSWdlRGs5SWpFd01pSWdkR0ZuY3oxd2NtOXdaWElpT2pFd01EQWlJR1pwYkd3OUluY2lQakRmcktsOFBDOTBaWGgwUGp3dmNHVmhkSEIyWld4dmNIazhMM04yWnpRPSIsInNpemVzIjoiMTgwfDE4MCIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn1dfQ==">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh;}
+.app{max-width:720px;margin:0 auto;padding:1.5rem 1rem;}
+h1{font-size:18px;font-weight:500;margin-bottom:1.2rem;display:flex;align-items:center;gap:8px;}
+.badge{font-size:11px;padding:3px 10px;border-radius:100px;background:#E1F5EE;color:#0F6E56;font-weight:500;}
+.tabs{display:flex;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap;}
+.tab{padding:8px 18px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:13px;color:#666;transition:all .15s;}
+.tab.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;font-weight:500;}
+.page{display:none;}.page.active{display:block;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem;}
+.card{background:#fff;border-radius:10px;padding:1rem;text-align:center;border:1px solid #eee;}
+.card-label{font-size:11px;color:#888;margin-bottom:5px;}
+.card-value{font-size:22px;font-weight:500;color:#1a1a1a;}
+.card-sub{font-size:11px;color:#aaa;margin-top:2px;}
+.sec{font-size:13px;font-weight:500;color:#666;margin-bottom:8px;margin-top:1.4rem;}
+.bar-wrap{background:#f0f0ec;border-radius:100px;height:8px;overflow:hidden;margin-bottom:3px;}
+.bar-fill{height:100%;border-radius:100px;transition:width .4s;}
+.macro-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.macro-label{font-size:12px;color:#666;width:55px;flex-shrink:0;}
+.macro-val{font-size:12px;color:#1a1a1a;width:80px;text-align:right;flex-shrink:0;}
+.macro-bw{flex:1;}
+.irow{display:flex;gap:8px;align-items:flex-end;margin-bottom:.9rem;flex-wrap:wrap;}
+.ig{display:flex;flex-direction:column;gap:3px;flex:1;min-width:100px;}
+.ig label{font-size:11px;color:#666;}
+input[type=text],input[type=number],select,textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#1a1a1a;font-size:13px;font-family:inherit;outline:none;transition:border .15s;}
+input:focus,select:focus,textarea:focus{border-color:#888;}
+textarea{resize:vertical;min-height:60px;}
+.btn{padding:9px 16px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#1a1a1a;cursor:pointer;font-size:13px;font-family:inherit;transition:all .15s;}
+.btn:hover{background:#f5f5f0;}
+.btn-primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
+.btn-primary:hover{background:#333;}
+.btn-ai{background:#EBF4FF;color:#1a6bb5;border-color:#b3d4f5;font-weight:500;}
+.btn-ai:hover{background:#daeeff;}
+.btn-sm{padding:5px 11px;font-size:12px;}
+.btn-danger{border-color:#fca5a5;color:#dc2626;}
+.btn-danger:hover{background:#fee2e2;}
+.item{background:#fff;border:1px solid #eee;border-radius:10px;padding:10px 14px;margin-bottom:7px;}
+.item-name{font-size:13px;font-weight:500;color:#1a1a1a;}
+.item-sub{font-size:12px;color:#888;margin-top:3px;}
+.ai-result{background:#f8f8f5;border-radius:8px;padding:12px;margin-top:10px;font-size:13px;color:#1a1a1a;line-height:1.7;min-height:50px;white-space:pre-wrap;border:1px solid #eee;}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:100px;margin-right:4px;}
+.tg{background:#EAF3DE;color:#3B6D11;}
+.ta{background:#FAEEDA;color:#854F0B;}
+.tb{background:#E6F1FB;color:#185FA5;}
+.divider{height:1px;background:#f0f0ec;margin:1.2rem 0;}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid #ddd;border-top-color:#666;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:5px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ex-block{background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid #eee;}
+.ex-block-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.ex-block-title{font-size:13px;font-weight:500;color:#666;}
+.set-header{display:grid;grid-template-columns:1fr 1fr 1fr 36px;gap:6px;margin-bottom:4px;}
+.set-header span{font-size:11px;color:#888;text-align:center;}
+.set-row{display:grid;grid-template-columns:1fr 1fr 1fr 36px;gap:6px;align-items:center;margin-bottom:6px;}
+.set-row input{padding:7px 8px;text-align:center;}
+.subtabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;}
+.subtab{padding:6px 13px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:12px;color:#666;transition:all .15s;}
+.subtab.active{background:#f5f5f0;color:#1a1a1a;border-color:#bbb;font-weight:500;}
+.subpage{display:none;}.subpage.active{display:block;}
+.calorie-balance{text-align:center;padding:1.2rem;background:#fff;border-radius:10px;margin-bottom:1.4rem;border:1px solid #eee;}
+.balance-num{font-size:30px;font-weight:500;}
+.notice{font-size:12px;color:#666;background:#f8f8f5;border-radius:8px;padding:10px 12px;margin-bottom:1rem;line-height:1.6;border:1px solid #eee;}
+.photo-area{border:1.5px dashed #ddd;border-radius:10px;padding:1.5rem;text-align:center;cursor:pointer;color:#888;font-size:13px;margin-bottom:.9rem;transition:all .15s;}
+.photo-area:hover{background:#f8f8f5;border-color:#aaa;}
+.add-ex-btn-wrap{border:1.5px dashed #ddd;border-radius:10px;padding:12px;text-align:center;margin-bottom:12px;}
+.macro-target-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;}
+.macro-target-card{flex:1;min-width:80px;background:#f8f8f5;border-radius:8px;padding:8px 10px;text-align:center;border:1px solid #eee;}
+.macro-target-card .label{font-size:11px;color:#888;}
+.macro-target-card .val{font-size:16px;font-weight:500;}
+.macro-target-card .sub{font-size:10px;color:#aaa;}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>린매스업 트래커 <span class="badge">린매스업 모드</span></h1>
+
+  <div class="tabs">
+    <button class="tab active" onclick="sw('dashboard')">대시보드</button>
+    <button class="tab" onclick="sw('meal')">식단</button>
+    <button class="tab" onclick="sw('exercise')">운동</button>
+    <button class="tab" onclick="sw('body')">신체 측정</button>
+  </div>
+
+  <!-- 대시보드 -->
+  <div id="page-dashboard" class="page active">
+    <div class="cards">
+      <div class="card"><div class="card-label">목표 칼로리</div><div class="card-value">2,100</div><div class="card-sub">kcal/일</div></div>
+      <div class="card"><div class="card-label">섭취 칼로리</div><div class="card-value" id="d-intake">0</div><div class="card-sub">kcal 오늘</div></div>
+      <div class="card"><div class="card-label">운동 소모</div><div class="card-value" id="d-exkcal">0</div><div class="card-sub">kcal 오늘</div></div>
+      <div class="card"><div class="card-label">잔여 칼로리</div><div class="card-value" id="d-remain" style="color:#1a6bb5;">2,100</div><div class="card-sub">더 먹어도 됨</div></div>
+    </div>
+    <div class="calorie-balance">
+      <div style="font-size:12px;color:#888;margin-bottom:4px;">목표 대비 섭취</div>
+      <div class="balance-num" id="d-balance" style="color:#1a6bb5;">0 / 2,100 kcal</div>
+      <div style="font-size:12px;color:#888;margin-top:4px;">린매스업: 목표 +200~300 kcal 초과 유지</div>
+    </div>
+    <div class="sec">오늘 영양소 현황</div>
+    <div class="macro-target-row">
+      <div class="macro-target-card"><div class="label">단백질 목표</div><div class="val" style="color:#1a6bb5;">164g</div><div class="sub">체중×1.8g</div></div>
+      <div class="macro-target-card"><div class="label">탄수화물 목표</div><div class="val" style="color:#3B6D11;">230g</div><div class="sub">44% 에너지</div></div>
+      <div class="macro-target-card"><div class="label">지방 목표</div><div class="val" style="color:#854F0B;">58g</div><div class="sub">25% 에너지</div></div>
+      <div class="macro-target-card"><div class="label">총 칼로리</div><div class="val">2,100</div><div class="sub">kcal</div></div>
+    </div>
+    <div class="macro-row"><span class="macro-label">단백질</span><div class="macro-bw"><div class="bar-wrap"><div class="bar-fill" style="background:#378ADD;width:0%" id="bp"></div></div></div><span class="macro-val" id="vp">0 / 164g</span></div>
+    <div class="macro-row"><span class="macro-label">탄수화물</span><div class="macro-bw"><div class="bar-wrap"><div class="bar-fill" style="background:#639922;width:0%" id="bc"></div></div></div><span class="macro-val" id="vc">0 / 230g</span></div>
+    <div class="macro-row"><span class="macro-label">지방</span><div class="macro-bw"><div class="bar-wrap"><div class="bar-fill" style="background:#BA7517;width:0%" id="bf"></div></div></div><span class="macro-val" id="vf">0 / 58g</span></div>
+    <div class="divider"></div>
+    <div class="sec">오늘 운동 요약</div>
+    <div id="d-ex-summary" style="font-size:13px;color:#888;">아직 기록 없음</div>
+    <div class="divider"></div>
+    <div class="sec">인바디 현황</div>
+    <div class="cards" style="margin-top:6px;">
+      <div class="card"><div class="card-label">체중</div><div class="card-value" id="db-weight">91</div><div class="card-sub">kg</div></div>
+      <div class="card"><div class="card-label">골격근량</div><div class="card-value" id="db-muscle">34.5</div><div class="card-sub">kg</div></div>
+      <div class="card"><div class="card-label">체지방률</div><div class="card-value" id="db-fat">34.4</div><div class="card-sub">%</div></div>
+      <div class="card"><div class="card-label">체지방량</div><div class="card-value" id="db-fatkg">31.3</div><div class="card-sub">kg</div></div>
+    </div>
+  </div>
+
+  <!-- 식단 -->
+  <div id="page-meal" class="page">
+    <div class="sec" style="margin-top:0;">음식 AI 분석</div>
+    <div class="photo-area" onclick="document.getElementById('food-photo').click()">
+      📷 음식 사진을 클릭해서 업로드하세요
+      <input type="file" id="food-photo" accept="image/*" style="display:none">
+    </div>
+    <div class="irow">
+      <div class="ig"><label>음식 이름</label><input type="text" id="food-name" placeholder="예: 닭가슴살 200g, 현미밥 1공기"></div>
+      <div class="ig" style="max-width:90px;"><label>식사 구분</label>
+        <select id="meal-time"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option></select>
+      </div>
+    </div>
+    <button class="btn btn-ai" id="analyze-btn">✦ AI 영양성분 분석</button>
+    <div id="ai-meal-result" class="ai-result" style="display:none;"></div>
+    <button class="btn btn-primary" id="add-meal-btn" style="display:none;margin-top:8px;">기록 추가</button>
+    <div class="divider"></div>
+    <div class="sec">오늘 식단</div>
+    <div id="meal-list"><span style="font-size:13px;color:#888;">아직 기록 없음</span></div>
+  </div>
+
+  <!-- 운동 -->
+  <div id="page-exercise" class="page">
+    <div class="subtabs">
+      <button class="subtab active" onclick="swSub('weight')">웨이트</button>
+      <button class="subtab" onclick="swSub('cardio')">유산소</button>
+      <button class="subtab" onclick="swSub('routine')">루틴 템플릿</button>
+      <button class="subtab" onclick="swSub('condition')">컨디션</button>
+    </div>
+    <div id="sub-weight" class="subpage active">
+      <div id="ex-blocks"></div>
+      <div class="add-ex-btn-wrap">
+        <button class="btn btn-primary" id="btn-add-exercise">+ 종목 추가</button>
+      </div>
+      <div style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:10px;" id="weight-actions">
+        <button class="btn btn-ai" id="w-kcal-btn">✦ AI 소모 칼로리 계산</button>
+        <button class="btn btn-sm btn-primary" id="btn-save-routine">루틴으로 저장</button>
+        <button class="btn btn-sm btn-danger" id="btn-clear-all">전체 초기화</button>
+      </div>
+      <div id="ai-weight-result" class="ai-result" style="display:none;"></div>
+    </div>
+    <div id="sub-cardio" class="subpage">
+      <div class="irow">
+        <div class="ig"><label>유산소 종류</label>
+          <select id="c-type"><option>런닝 (실외)</option><option>런닝 (트레드밀)</option><option>사이클</option><option>수영</option><option>줄넘기</option><option>계단 오르기</option><option>걷기</option><option>HIIT</option><option>기타</option></select>
+        </div>
+        <div class="ig" style="max-width:80px;"><label>시간 (분)</label><input type="number" id="c-min" placeholder="30" min="1"></div>
+      </div>
+      <div class="irow">
+        <div class="ig"><label>거리 (km) — 선택</label><input type="number" id="c-dist" placeholder="3.5" step="0.1"></div>
+        <div class="ig"><label>심박수 (bpm) — 선택</label><input type="number" id="c-hr" placeholder="145" min="60" max="220"></div>
+        <div class="ig" style="max-width:90px;"><label>강도</label>
+          <select id="c-intensity"><option>저강도</option><option selected>중강도</option><option>고강도</option></select>
+        </div>
+      </div>
+      <button class="btn btn-ai" id="c-analyze-btn">✦ AI 소모 칼로리 계산</button>
+      <div id="ai-cardio-result" class="ai-result" style="display:none;"></div>
+      <button class="btn btn-primary" id="add-cardio-btn" style="display:none;margin-top:8px;">기록 추가</button>
+      <div class="divider"></div>
+      <div class="sec">오늘 유산소 기록</div>
+      <div id="cardio-log"><span style="font-size:13px;color:#888;">아직 기록 없음</span></div>
+    </div>
+    <div id="sub-routine" class="subpage">
+      <div class="notice">웨이트 탭에서 종목을 추가한 뒤 "루틴으로 저장"을 누르면 여기 저장돼!</div>
+      <div class="sec" style="margin-top:0;">저장된 루틴</div>
+      <div id="routine-list"><span style="font-size:13px;color:#888;">아직 저장된 루틴 없음</span></div>
+    </div>
+    <div id="sub-condition" class="subpage">
+      <div class="sec" style="margin-top:0;">오늘 컨디션</div>
+      <div class="irow">
+        <div class="ig"><label>운동 강도 RPE <span id="rpe-val">5</span>/10</label><input type="range" min="1" max="10" value="5" step="1" id="rpe-slider"></div>
+        <div class="ig"><label>수면 시간 <span id="sleep-val">7.0</span>h</label><input type="range" min="4" max="10" value="7" step="0.5" id="sleep-slider"></div>
+      </div>
+      <div class="irow">
+        <div class="ig"><label>피로도 <span id="fatigue-val">3</span>/10</label><input type="range" min="1" max="10" value="3" step="1" id="fatigue-slider"></div>
+        <div class="ig"><label>스트레스 <span id="stress-val">3</span>/10</label><input type="range" min="1" max="10" value="3" step="1" id="stress-slider"></div>
+      </div>
+      <div class="irow"><div class="ig"><label>근육통 부위</label><input type="text" id="soreness" placeholder="예: 허벅지, 어깨"></div></div>
+      <div class="irow"><div class="ig"><label>오늘 메모</label><textarea id="daily-memo" placeholder="영양 전략, 개선점 등..."></textarea></div></div>
+      <button class="btn btn-primary" id="btn-save-condition">저장</button>
+      <div id="condition-saved" style="font-size:12px;color:#888;margin-top:6px;display:none;">저장됐어!</div>
+      <div class="divider"></div>
+      <button class="btn btn-ai" id="btn-weekly-feedback">✦ AI 주간 피드백 받기</button>
+      <div id="ai-feedback-result" class="ai-result" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 신체 측정 -->
+  <div id="page-body" class="page">
+    <div class="notice">인바디 및 둘레 측정은 2주~1개월에 한 번 권장해. 측정일에만 기록하면 돼!</div>
+    <div class="sec" style="margin-top:0;">인바디 결과</div>
+    <div class="irow">
+      <div class="ig"><label>체중 (kg)</label><input type="number" id="b-weight" placeholder="91" step="0.1"></div>
+      <div class="ig"><label>골격근량 (kg)</label><input type="number" id="b-muscle" placeholder="34.5" step="0.1"></div>
+      <div class="ig"><label>체지방률 (%)</label><input type="number" id="b-fat" placeholder="34.4" step="0.1"></div>
+      <div class="ig"><label>BMR (kcal)</label><input type="number" id="b-bmr" placeholder="1663"></div>
+    </div>
+    <div class="sec">둘레 측정 (선택)</div>
+    <div class="irow">
+      <div class="ig"><label>허리 (cm)</label><input type="number" id="b-waist" placeholder="90" step="0.5"></div>
+      <div class="ig"><label>허벅지 (cm)</label><input type="number" id="b-thigh" placeholder="58" step="0.5"></div>
+      <div class="ig"><label>팔 (cm)</label><input type="number" id="b-arm" placeholder="32" step="0.5"></div>
+      <div class="ig"><label>가슴 (cm)</label><input type="number" id="b-chest" placeholder="100" step="0.5"></div>
+    </div>
+    <button class="btn btn-primary" id="btn-save-body">측정값 저장</button>
+    <div class="divider"></div>
+    <div class="sec">변화 기록</div>
+    <div id="body-history"><span style="font-size:13px;color:#888;">아직 기록 없음</span></div>
+    <div class="divider"></div>
+    <button class="btn btn-ai" id="btn-body-feedback">✦ AI 신체 변화 분석</button>
+    <div id="ai-body-result" class="ai-result" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+const BMR=1663,GOAL_KCAL=2100,PG=164,CG=230,FG=58;
+const S={meals:[],weightBlocks:[],cardioLog:[],bodyHistory:[],routines:[],pendingMeal:null,pendingCardio:null};
+
+function fmt(n){return Math.round(n).toLocaleString();}
+function sw(name){
+  const names=['dashboard','meal','exercise','body'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function swSub(name){
+  const names=['weight','cardio','routine','condition'];
+  document.querySelectorAll('.subtab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
+  document.querySelectorAll('.subpage').forEach(p=>p.classList.remove('active'));
+  document.getElementById('sub-'+name).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function createExBlock(blockId){
+  const div=document.createElement('div');
+  div.className='ex-block';
+  div.dataset.blockId=blockId;
+  div.innerHTML=`
+    <div class="ex-block-header">
+      <span class="ex-block-title">종목 ${blockId}</span>
+      <button class="btn btn-sm btn-danger btn-remove-block">삭제</button>
+    </div>
+    <div class="irow" style="margin-bottom:8px;">
+      <div class="ig"><label>운동 이름</label><input type="text" class="w-name" placeholder="예: 스쿼트, 벤치프레스"></div>
+      <div class="ig" style="max-width:90px;"><label>부위</label>
+        <select class="w-part"><option>하체</option><option>가슴</option><option>등</option><option>어깨</option><option>팔</option><option>복근</option><option>전신</option></select>
+      </div>
+    </div>
+    <div class="set-header"><span>무게 (kg)</span><span>세트 수</span><span>횟수 (rep)</span><span></span></div>
+    <div class="set-rows"></div>
+    <button class="btn btn-sm btn-add-set" style="margin-top:6px;">+ 세트 추가</button>`;
+  div.querySelector('.btn-remove-block').addEventListener('click',()=>{div.remove();updateWeightActions();updateDashboard();});
+  div.querySelector('.btn-add-set').addEventListener('click',()=>addSetRowTo(div.querySelector('.set-rows')));
+  addSetRowTo(div.querySelector('.set-rows'));
+  return div;
+}
+
+function addSetRowTo(container){
+  const row=document.createElement('div');
+  row.className='set-row';
+  row.innerHTML=`<input type="number" placeholder="60" min="0" step="2.5"><input type="number" placeholder="3" min="1" max="20"><input type="number" placeholder="10" min="1" max="50"><button class="btn btn-sm btn-danger" type="button">✕</button>`;
+  row.querySelector('button').addEventListener('click',()=>{if(container.querySelectorAll('.set-row').length>1)row.remove();});
+  container.appendChild(row);
+}
+
+let blockCounter=0;
+function addExerciseBlock(){
+  blockCounter++;
+  const block=createExBlock(blockCounter);
+  document.getElementById('ex-blocks').appendChild(block);
+  updateWeightActions();
+  block.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function updateWeightActions(){
+  const has=document.querySelectorAll('#ex-blocks .ex-block').length>0;
+  document.getElementById('weight-actions').style.display=has?'flex':'none';
+}
+function collectWeightData(){
+  return [...document.querySelectorAll('#ex-blocks .ex-block')].map(block=>{
+    const name=block.querySelector('.w-name').value.trim();
+    const part=block.querySelector('.w-part').value;
+    if(!name)return null;
+    const sets=[...block.querySelectorAll('.set-row')].map(r=>{
+      const inp=r.querySelectorAll('input');
+      return{kg:parseFloat(inp[0].value)||0,sets:parseInt(inp[1].value)||0,reps:parseInt(inp[2].value)||0};
+    }).filter(s=>s.kg||s.sets||s.reps);
+    return sets.length?{name,part,sets,kcal:0}:null;
+  }).filter(Boolean);
+}
+
+document.getElementById('btn-add-exercise').addEventListener('click',addExerciseBlock);
+document.getElementById('w-kcal-btn').addEventListener('click',async function(){
+  const data=collectWeightData();
+  if(!data.length){alert('운동 이름과 세트 정보를 입력해줘!');return;}
+  S.weightBlocks=data;
+  const btn=this,el=document.getElementById('ai-weight-result');
+  btn.innerHTML='<span class="spinner"></span>계산 중...';btn.disabled=true;
+  el.style.display='block';el.textContent='소모 칼로리 계산 중...';
+  const summary=data.map(e=>`${e.name}(${e.part}): ${e.sets.map(s=>`${s.kg}kg×${s.sets}세트×${s.reps}회`).join(', ')}`).join('\n');
+  try{
+    const raw=await callClaude(`웨이트 소모 칼로리. 남성 91kg.\n${summary}\nJSON만: {"total_kcal":숫자,"items":[{"name":"운동명","kcal":숫자}],"summary":"한줄설명"}`);
+    const p=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    p.items.forEach(item=>{const f=S.weightBlocks.find(e=>e.name===item.name);if(f)f.kcal=item.kcal;});
+    updateDashboard();
+    el.textContent=`총 소모: ${fmt(p.total_kcal)} kcal\n${p.items.map(i=>`• ${i.name}: ${fmt(i.kcal)} kcal`).join('\n')}\n\n${p.summary}`;
+  }catch(e){el.textContent='계산 실패! API 키 확인 필요';}
+  btn.innerHTML='✦ AI 소모 칼로리 계산';btn.disabled=false;
+});
+document.getElementById('btn-save-routine').addEventListener('click',function(){
+  const data=collectWeightData();
+  if(!data.length){alert('저장할 종목이 없어!');return;}
+  const name=prompt('루틴 이름 입력 (예: 하체 데이, 푸시 데이)');
+  if(!name)return;
+  S.routines.push({name,exercises:data,date:new Date().toLocaleDateString('ko-KR',{month:'short',day:'numeric'})});
+  renderRoutines();alert(`"${name}" 루틴 저장 완료!`);
+});
+document.getElementById('btn-clear-all').addEventListener('click',function(){
+  if(!confirm('모든 종목을 초기화할까?'))return;
+  document.getElementById('ex-blocks').innerHTML='';
+  S.weightBlocks=[];blockCounter=0;
+  document.getElementById('ai-weight-result').style.display='none';
+  updateWeightActions();updateDashboard();
+});
+
+function renderRoutines(){
+  const el=document.getElementById('routine-list');
+  if(!S.routines.length){el.innerHTML='<span style="font-size:13px;color:#888;">아직 저장된 루틴 없음</span>';return;}
+  el.innerHTML=S.routines.map((r,i)=>`<div class="item"><div style="display:flex;justify-content:space-between;align-items:flex-start;"><div><div class="item-name">${r.name}</div><div class="item-sub">${r.date} · ${r.exercises.map(e=>e.name).join(', ')}</div></div><div style="display:flex;gap:6px;"><button class="btn btn-sm btn-primary" data-idx="${i}" data-act="load">불러오기</button><button class="btn btn-sm btn-danger" data-idx="${i}" data-act="del">삭제</button></div></div></div>`).join('');
+  el.querySelectorAll('[data-act="load"]').forEach(btn=>btn.addEventListener('click',function(){
+    const r=S.routines[parseInt(this.dataset.idx)];
+    document.getElementById('ex-blocks').innerHTML='';blockCounter=0;
+    r.exercises.forEach(ex=>{
+      blockCounter++;
+      const block=createExBlock(blockCounter);
+      block.querySelector('.w-name').value=ex.name;
+      block.querySelector('.w-part').value=ex.part;
+      const setRows=block.querySelector('.set-rows');setRows.innerHTML='';
+      ex.sets.forEach((s,si)=>{
+        if(si>0)addSetRowTo(setRows);
+        const inp=setRows.querySelectorAll('.set-row')[si].querySelectorAll('input');
+        inp[0].value=s.kg;inp[1].value=s.sets;inp[2].value=s.reps;
+      });
+      document.getElementById('ex-blocks').appendChild(block);
+    });
+    updateWeightActions();swSub('weight');alert(`"${r.name}" 불러왔어!`);
+  }));
+  el.querySelectorAll('[data-act="del"]').forEach(btn=>btn.addEventListener('click',function(){S.routines.splice(parseInt(this.dataset.idx),1);renderRoutines();}));
+}
+
+document.getElementById('analyze-btn').addEventListener('click',async function(){
+  const name=document.getElementById('food-name').value.trim();
+  if(!name){alert('음식 이름을 입력해줘!');return;}
+  const btn=this,el=document.getElementById('ai-meal-result');
+  btn.innerHTML='<span class="spinner"></span>분석 중...';btn.disabled=true;
+  el.style.display='block';el.textContent='분석 중...';
+  try{
+    const raw=await callClaude(`음식 영양성분: "${name}"\nJSON만: {"kcal":숫자,"protein":숫자,"carb":숫자,"fat":숫자,"summary":"한줄설명"}`);
+    const p=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    S.pendingMeal={...p,name,time:document.getElementById('meal-time').value};
+    el.textContent=`칼로리: ${fmt(p.kcal)} kcal\n단백질: ${Math.round(p.protein)}g  탄수화물: ${Math.round(p.carb)}g  지방: ${Math.round(p.fat)}g\n${p.summary}`;
+    document.getElementById('add-meal-btn').style.display='inline-block';
+  }catch(e){el.textContent='분석 실패!';}
+  btn.innerHTML='✦ AI 영양성분 분석';btn.disabled=false;
+});
+document.getElementById('add-meal-btn').addEventListener('click',function(){
+  if(!S.pendingMeal)return;
+  S.meals.push(S.pendingMeal);S.pendingMeal=null;
+  document.getElementById('food-name').value='';
+  document.getElementById('ai-meal-result').style.display='none';
+  this.style.display='none';
+  renderMeals();updateDashboard();
+});
+document.getElementById('food-photo').addEventListener('change',async function(){
+  if(!this.files||!this.files[0])return;
+  const file=this.files[0],el=document.getElementById('ai-meal-result');
+  el.style.display='block';el.textContent='사진 분석 중...';
+  const b64=await new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.onerror=()=>j();fr.readAsDataURL(file);});
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'스포츠 영양 전문가 AI. JSON으로만 응답.',messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:file.type,data:b64}},{type:'text',text:'음식 사진 영양성분. JSON만: {"name":"음식이름","kcal":숫자,"protein":숫자,"carb":숫자,"fat":숫자,"summary":"한줄설명"}'}]}]})});
+    const data=await res.json();
+    const p=JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
+    document.getElementById('food-name').value=p.name||'사진 음식';
+    S.pendingMeal={...p,time:document.getElementById('meal-time').value};
+    el.textContent=`${p.name}\n${fmt(p.kcal)} kcal · 단백질 ${Math.round(p.protein)}g · 탄수화물 ${Math.round(p.carb)}g · 지방 ${Math.round(p.fat)}g\n${p.summary}`;
+    document.getElementById('add-meal-btn').style.display='inline-block';
+  }catch(e){el.textContent='사진 분석 실패!';}
+});
+function renderMeals(){
+  const el=document.getElementById('meal-list');
+  if(!S.meals.length){el.innerHTML='<span style="font-size:13px;color:#888;">아직 기록 없음</span>';return;}
+  el.innerHTML=S.meals.map((m,i)=>`<div class="item"><div style="display:flex;justify-content:space-between;align-items:flex-start;"><div><span class="tag tg">${m.time}</span><span class="item-name">${m.name}</span><div class="item-sub">${fmt(m.kcal)} kcal · 단백질 ${Math.round(m.protein)}g · 탄수화물 ${Math.round(m.carb)}g · 지방 ${Math.round(m.fat)}g</div></div><button class="btn btn-sm btn-danger" data-idx="${i}" data-t="meal">✕</button></div></div>`).join('');
+  el.querySelectorAll('[data-t="meal"]').forEach(btn=>btn.addEventListener('click',function(){S.meals.splice(parseInt(this.dataset.idx),1);renderMeals();updateDashboard();}));
+}
+
+document.getElementById('c-analyze-btn').addEventListener('click',async function(){
+  const min=document.getElementById('c-min').value;
+  if(!min){alert('시간을 입력해줘!');return;}
+  const btn=this,el=document.getElementById('ai-cardio-result');
+  btn.innerHTML='<span class="spinner"></span>계산 중...';btn.disabled=true;
+  el.style.display='block';el.textContent='계산 중...';
+  const type=document.getElementById('c-type').value,dist=document.getElementById('c-dist').value,hr=document.getElementById('c-hr').value,intensity=document.getElementById('c-intensity').value;
+  try{
+    const raw=await callClaude(`유산소 소모 칼로리. 남성 91kg. ${type} ${min}분${dist?` ${dist}km`:''}${hr?` 심박수${hr}bpm`:''} ${intensity}\nJSON만: {"kcal":숫자,"summary":"한줄설명"}`);
+    const p=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    S.pendingCardio={type,min:parseInt(min),dist:parseFloat(dist)||0,hr:parseInt(hr)||0,intensity,kcal:p.kcal};
+    el.textContent=`소모: ${fmt(p.kcal)} kcal\n${p.summary}`;
+    document.getElementById('add-cardio-btn').style.display='inline-block';
+  }catch(e){el.textContent='계산 실패!';}
+  btn.innerHTML='✦ AI 소모 칼로리 계산';btn.disabled=false;
+});
+document.getElementById('add-cardio-btn').addEventListener('click',function(){
+  if(!S.pendingCardio)return;
+  S.cardioLog.push(S.pendingCardio);S.pendingCardio=null;
+  ['c-min','c-dist','c-hr'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ai-cardio-result').style.display='none';
+  this.style.display='none';
+  renderCardioLog();updateDashboard();
+});
+function renderCardioLog(){
+  const el=document.getElementById('cardio-log');
+  if(!S.cardioLog.length){el.innerHTML='<span style="font-size:13px;color:#888;">아직 기록 없음</span>';return;}
+  el.innerHTML=S.cardioLog.map((e,i)=>`<div class="item"><div style="display:flex;justify-content:space-between;align-items:center;"><div><span class="tag tb">${e.intensity}</span><span class="item-name">${e.type}</span><div class="item-sub">${e.min}분${e.dist?` · ${e.dist}km`:''}${e.hr?` · ${e.hr}bpm`:''} · ${fmt(e.kcal)} kcal</div></div><button class="btn btn-sm btn-danger" data-idx="${i}" data-t="cardio">✕</button></div></div>`).join('');
+  el.querySelectorAll('[data-t="cardio"]').forEach(btn=>btn.addEventListener('click',function(){S.cardioLog.splice(parseInt(this.dataset.idx),1);renderCardioLog();updateDashboard();}));
+}
+
+['rpe','sleep','fatigue','stress'].forEach(id=>{
+  document.getElementById(id+'-slider').addEventListener('input',function(){
+    document.getElementById(id+'-val').textContent=id==='sleep'?parseFloat(this.value).toFixed(1):this.value;
+  });
+});
+document.getElementById('btn-save-condition').addEventListener('click',function(){
+  const el=document.getElementById('condition-saved');el.style.display='block';setTimeout(()=>el.style.display='none',2000);
+});
+document.getElementById('btn-weekly-feedback').addEventListener('click',async function(){
+  const el=document.getElementById('ai-feedback-result');
+  el.style.display='block';el.textContent='AI 분석 중...';
+  const ti=S.meals.reduce((s,m)=>s+m.kcal,0);
+  const tp=Math.round(S.meals.reduce((s,m)=>s+m.protein,0));
+  const tc=Math.round(S.meals.reduce((s,m)=>s+m.carb,0));
+  const tf=Math.round(S.meals.reduce((s,m)=>s+m.fat,0));
+  const te=S.weightBlocks.reduce((s,e)=>s+(e.kcal||0),0)+S.cardioLog.reduce((s,e)=>s+e.kcal,0);
+  try{
+    const raw=await callClaude(`린매스업 진행중. 오늘: 섭취 ${fmt(ti)}kcal(목표2100) 단백질${tp}g(목표164) 탄수화물${tc}g(목표230) 지방${tf}g(목표58) / 운동소모 ${fmt(te)}kcal\n스포츠 영양코치 관점에서 린매스업 기준으로 잘한점,개선점,내일팁 친근하게 200자이내.`);
+    el.textContent=raw;
+  }catch(e){el.textContent='피드백 실패!';}
+});
+
+document.getElementById('btn-save-body').addEventListener('click',function(){
+  const w=parseFloat(document.getElementById('b-weight').value);
+  const m=parseFloat(document.getElementById('b-muscle').value);
+  const f=parseFloat(document.getElementById('b-fat').value);
+  if(!w&&!m&&!f){alert('측정값을 입력해줘!');return;}
+  const today=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'short',day:'numeric'});
+  S.bodyHistory.push({date:today,weight:w,muscle:m,fat:f,bmr:parseInt(document.getElementById('b-bmr').value)||null,waist:parseFloat(document.getElementById('b-waist').value)||null,thigh:parseFloat(document.getElementById('b-thigh').value)||null,arm:parseFloat(document.getElementById('b-arm').value)||null,chest:parseFloat(document.getElementById('b-chest').value)||null});
+  if(w)document.getElementById('db-weight').textContent=w;
+  if(m)document.getElementById('db-muscle').textContent=m;
+  if(f){document.getElementById('db-fat').textContent=f;if(w)document.getElementById('db-fatkg').textContent=Math.round(w*f/100*10)/10;}
+  renderBodyHistory();
+  ['b-weight','b-muscle','b-fat','b-bmr','b-waist','b-thigh','b-arm','b-chest'].forEach(id=>document.getElementById(id).value='');
+});
+function renderBodyHistory(){
+  const el=document.getElementById('body-history');
+  if(!S.bodyHistory.length){el.innerHTML='<span style="font-size:13px;color:#888;">아직 기록 없음</span>';return;}
+  el.innerHTML=[...S.bodyHistory].reverse().map((e,ri)=>{
+    const i=S.bodyHistory.length-1-ri,prev=S.bodyHistory[i-1];
+    const diff=prev&&e.weight&&prev.weight?` (${e.weight>prev.weight?'+':''}${Math.round((e.weight-prev.weight)*10)/10}kg)`:'';
+    return `<div class="item"><div style="font-size:11px;color:#888;">${e.date}</div><div style="font-size:13px;margin-top:4px;">${e.weight?`체중 ${e.weight}kg${diff} `:''}${e.muscle?`근육 ${e.muscle}kg `:''}${e.fat?`체지방 ${e.fat}% `:''}${e.bmr?`BMR ${e.bmr}kcal`:''}</div>${(e.waist||e.thigh||e.arm||e.chest)?`<div style="font-size:12px;color:#888;margin-top:2px;">${e.waist?`허리 ${e.waist}cm `:''}${e.thigh?`허벅지 ${e.thigh}cm `:''}${e.arm?`팔 ${e.arm}cm `:''}${e.chest?`가슴 ${e.chest}cm`:''}</div>`:''}</div>`;
+  }).join('');
+}
+document.getElementById('btn-body-feedback').addEventListener('click',async function(){
+  const el=document.getElementById('ai-body-result');
+  el.style.display='block';
+  if(S.bodyHistory.length<2){el.textContent='최소 2회 이상 측정 기록이 필요해!';return;}
+  el.textContent='AI 분석 중...';
+  const first=S.bodyHistory[0],last=S.bodyHistory[S.bodyHistory.length-1];
+  try{
+    const raw=await callClaude(`린매스업 신체변화: 첫측정 체중${first.weight}kg 근육${first.muscle}kg 체지방${first.fat}% / 최근 체중${last.weight}kg 근육${last.muscle}kg 체지방${last.fat}% / ${S.bodyHistory.length}회측정\n린매스업 관점 변화분석과 전략 300자이내.`);
+    el.textContent=raw;
+  }catch(e){el.textContent='분석 실패!';}
+});
+
+const API_KEY = '여기에_API_키_입력';
+
+async function callClaude(prompt){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'스포츠 영양 전문가 AI. 남성 23세 166cm 91kg 골격근량 34.5kg 체지방률 34.4% BMR 1663kcal. 목표: 린매스업 (목표칼로리 2100kcal, 단백질 164g, 탄수화물 230g, 지방 58g).',messages:[{role:'user',content:prompt}]})});
+  const data=await res.json();
+  return data.content.map(c=>c.text||'').join('');
+}
+
+function updateDashboard(){
+  const ti=S.meals.reduce((s,m)=>s+m.kcal,0);
+  const te=S.weightBlocks.reduce((s,e)=>s+(e.kcal||0),0)+S.cardioLog.reduce((s,e)=>s+e.kcal,0);
+  const remain=GOAL_KCAL-ti;
+  document.getElementById('d-intake').textContent=fmt(ti);
+  document.getElementById('d-exkcal').textContent=fmt(te);
+  document.getElementById('d-remain').textContent=remain>0?fmt(remain):0;
+  document.getElementById('d-remain').style.color=remain>0?'#1a6bb5':remain>=-200?'#3B6D11':'#dc2626';
+  const balanceColor=ti>=GOAL_KCAL-200&&ti<=GOAL_KCAL+300?'#3B6D11':ti<GOAL_KCAL-200?'#1a6bb5':'#dc2626';
+  document.getElementById('d-balance').textContent=`${fmt(ti)} / ${fmt(GOAL_KCAL)} kcal`;
+  document.getElementById('d-balance').style.color=balanceColor;
+  const tp=S.meals.reduce((s,m)=>s+m.protein,0);
+  const tc=S.meals.reduce((s,m)=>s+m.carb,0);
+  const tf=S.meals.reduce((s,m)=>s+m.fat,0);
+  document.getElementById('bp').style.width=Math.min(100,Math.round(tp/PG*100))+'%';
+  document.getElementById('bc').style.width=Math.min(100,Math.round(tc/CG*100))+'%';
+  document.getElementById('bf').style.width=Math.min(100,Math.round(tf/FG*100))+'%';
+  document.getElementById('vp').textContent=Math.round(tp)+' / '+PG+'g';
+  document.getElementById('vc').textContent=Math.round(tc)+' / '+CG+'g';
+  document.getElementById('vf').textContent=Math.round(tf)+' / '+FG+'g';
+  const ws=[...document.querySelectorAll('#ex-blocks .ex-block')].map(b=>{const n=b.querySelector('.w-name').value;return n?`• ${n}`:null;}).filter(Boolean).join('\n');
+  const cs=S.cardioLog.map(e=>`• ${e.type} ${e.min}분 ${fmt(e.kcal)}kcal`).join('\n');
+  document.getElementById('d-ex-summary').textContent=(ws||cs)?(ws+'\n'+cs).trim():'아직 기록 없음';
+}
+
+addExerciseBlock();
+
+// 서비스 워커 등록 (PWA)
+if('serviceWorker' in navigator){
+  const swCode = `
+    const CACHE='leanmass-v1';
+    self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['.']))));
+    self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+  `;
+  const blob = new Blob([swCode],{type:'application/javascript'});
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+</script>
+</body>
+</html>
